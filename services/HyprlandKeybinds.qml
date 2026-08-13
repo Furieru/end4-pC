@@ -20,9 +20,14 @@ Singleton {
     property var defaultKeybinds: {"children": []}
     property var userKeybinds: {"children": []}
     property var keybinds: ({
+        name: "",
         children: [
             ...(defaultKeybinds.children ?? []),
             ...(userKeybinds.children ?? []),
+        ],
+        keybinds: [
+            ...(defaultKeybinds.keybinds ?? []),
+            ...(userKeybinds.keybinds ?? []),
         ]
     })
 
