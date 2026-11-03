@@ -25,7 +25,7 @@ Singleton {
 
     property string imageSearchEngineBaseUrl: Config.options.search.imageSearch.imageSearchEngineBaseUrl
     property string fileUploadApiEndpoint: Config.options.search.imageSearch.fileUploadApiEndpoint ?? ""
-    property string fileUploadApiKey: Config.options.search.imageSearch.fileUploadApiKey ?? "poise-varied-arguably-unlovable-pointed-freedom-onboard-crawlers-proxy-sultry-eastbound-keg-pastime-stiffen-emission"
+    property string fileUploadApiKey: Config.options.search.imageSearch.fileUploadApiKey ?? ""
 
     function getCommand(x, y, width, height, screenshotPath, action, saveDir = "", systemAudio = false, microphone = false) {
         // Set command for action
@@ -65,7 +65,7 @@ Singleton {
                 return ["bash", "-c", `${cropToStdout} | ${annotationCommand} && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.Search:
-                return ["bash", "-c", `${cropInPlace} && lensTarget="$(${uploadAndGetUrl(screenshotPath)})" && if [[ "$lensTarget" =~ ^https?://lens.google.com ]]; then xdg-open "$lensTarget"; elif [ -n "$lensTarget" ]; then xdg-open "${root.imageSearchEngineBaseUrl}$lensTarget"; fi && ${cleanup}`]
+                return ["bash", "-c", `if [ -z '${root.fileUploadApiKey}' ]; then notify-send -a 'Google Lens' 'API Key not set' 'Please configure your API key in Settings -> Interface -> Google Lens or ~/.config/illogical-impulse/config.json' -u critical && ${cleanup}; else ${cropInPlace} && lensTarget="$(${uploadAndGetUrl(screenshotPath)})" && if [[ "$lensTarget" =~ ^https?://lens.google.com ]]; then xdg-open "$lensTarget"; elif [ -n "$lensTarget" ]; then xdg-open "${root.imageSearchEngineBaseUrl}$lensTarget"; else notify-send -a 'Google Lens' 'Search failed' 'Upload to Worker failed. Check your API key or endpoint.' -u critical; fi && ${cleanup}; fi`]
                 break;
             case ScreenshotAction.Action.CharRecognition:
                 return ["bash", "-c", `${cropInPlace} && tesseract '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' stdout -l $(tesseract --list-langs | awk 'NR>1{print $1}' | tr '\\n' '+' | sed 's/\\+$/\\n/') | wl-copy && ${cleanup}`]

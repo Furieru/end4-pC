@@ -1202,6 +1202,52 @@ ContentPage {
                             { icon: "gesture", value: "circle", displayName: Translation.tr("Circle to Search") }
                         ]
                     }
+
+                    ConfigTextArea {
+                        id: lensEndpointField
+                        Layout.fillWidth: true
+                        fieldWidth: 320
+                        buttonIcon: "link"
+                        text: Translation.tr("Upload Endpoint")
+                        description: Translation.tr("Cloudflare Worker upload URL")
+                        value: Config.options.search.imageSearch.fileUploadApiEndpoint ?? ""
+                        placeholderText: "https://your-worker.workers.dev/api/lens/upload"
+                        onValueChanged: {
+                            lensEndpointDebounceTimer.restart();
+                        }
+
+                        Timer {
+                            id: lensEndpointDebounceTimer
+                            interval: 600
+                            repeat: false
+                            onTriggered: {
+                                Config.options.search.imageSearch.fileUploadApiEndpoint = lensEndpointField.value;
+                            }
+                        }
+                    }
+
+                    ConfigTextArea {
+                        id: lensApiKeyField
+                        Layout.fillWidth: true
+                        fieldWidth: 320
+                        buttonIcon: "key"
+                        text: Translation.tr("Upload API Key")
+                        description: Translation.tr("Secret key for your Cloudflare Worker")
+                        value: Config.options.search.imageSearch.fileUploadApiKey ?? ""
+                        placeholderText: "Enter your API key"
+                        onValueChanged: {
+                            lensApiKeyDebounceTimer.restart();
+                        }
+
+                        Timer {
+                            id: lensApiKeyDebounceTimer
+                            interval: 600
+                            repeat: false
+                            onTriggered: {
+                                Config.options.search.imageSearch.fileUploadApiKey = lensApiKeyField.value;
+                            }
+                        }
+                    }
                 }
             }
 
