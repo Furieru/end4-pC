@@ -188,29 +188,29 @@ const series = [
 ];
 
 const categoryList = [
-    { id: 'all', name: '全部', nameEn: 'All' },
-    { id: 'alkali', name: '碱金属', nameEn: 'Alkali' },
-    { id: 'alkaline_earth', name: '碱土金属', nameEn: 'Alkaline Earth' },
-    { id: 'transition', name: '过渡金属', nameEn: 'Transition' },
-    { id: 'lanthanoid', name: '镧系元素', nameEn: 'Lanthanoids' },
-    { id: 'actinoid', name: '锕系元素', nameEn: 'Actinoids' },
-    { id: 'post_transition', name: '后过渡金属', nameEn: 'Post-transition' },
-    { id: 'metalloid', name: '类金属', nameEn: 'Metalloids' },
-    { id: 'reactive_nonmetal', name: '非金属', nameEn: 'Nonmetals' },
-    { id: 'noble_gas', name: '稀有气体', nameEn: 'Noble Gases' }
+    { id: 'all', name: 'All', icon: 'apps' },
+    { id: 'alkali', name: 'Alkali Metals', icon: 'bolt' },
+    { id: 'alkaline_earth', name: 'Alkaline Earth', icon: 'grain' },
+    { id: 'transition', name: 'Transition Metals', icon: 'shield' },
+    { id: 'lanthanoid', name: 'Lanthanoids', icon: 'category' },
+    { id: 'actinoid', name: 'Actinoids', icon: 'radioactive' },
+    { id: 'post_transition', name: 'Post-Transition', icon: 'layers' },
+    { id: 'metalloid', name: 'Metalloids', icon: 'shape_line' },
+    { id: 'reactive_nonmetal', name: 'Nonmetals', icon: 'bubble_chart' },
+    { id: 'noble_gas', name: 'Noble Gases', icon: 'air' }
 ];
 
 const niceTypes = {
-    'alkali': "Alkali metal (碱金属)",
-    'alkaline_earth': "Alkaline earth metal (碱土金属)",
-    'transition': "Transition metal (过渡金属)",
-    'lanthanoid': "Lanthanoid (镧系元素)",
-    'actinoid': "Actinoid (锕系元素)",
-    'post_transition': "Post-transition metal (后过渡金属)",
-    'metalloid': "Metalloid (类金属)",
-    'reactive_nonmetal': "Reactive nonmetal (活性非金属)",
-    'noble_gas': "Noble gas (稀有气体)",
-    'unknown': "Unknown properties (未知性质)",
+    'alkali': "Alkali metal",
+    'alkaline_earth': "Alkaline earth metal",
+    'transition': "Transition metal",
+    'lanthanoid': "Lanthanoid",
+    'actinoid': "Actinoid",
+    'post_transition': "Post-transition metal",
+    'metalloid': "Metalloid",
+    'reactive_nonmetal': "Reactive nonmetal",
+    'noble_gas': "Noble gas",
+    'unknown': "Unknown properties",
     // Backward compatibility
     'metal': "Metal",
     'nonmetal': "Nonmetal",

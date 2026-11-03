@@ -11,155 +11,104 @@ Item {
 
     readonly property var elements: PTable.elements
     readonly property var series: PTable.series
-    readonly property var categories: PTable.categoryList
+    readonly property var categoryList: PTable.categoryList
 
     property string selectedCategory: "all"
-    property var activeElement: null
 
-    property real cellSpacing: 4
+    property real cellSpacing: 3
     property real columnGap: 18
-    property real rowGap: 18
-    property real tileSize: 66
+    property real rowGap: 20
+    property real tileSize: 68
 
-    implicitWidth: mainColumn.implicitWidth
-    implicitHeight: mainColumn.implicitHeight
+    implicitWidth: mainLayout.implicitWidth
+    implicitHeight: mainLayout.implicitHeight
 
     ColumnLayout {
-        id: mainColumn
+        id: mainLayout
         anchors.centerIn: parent
         spacing: 12
 
-        // Category Filter Chips & Info Row
-        RowLayout {
-            Layout.fillWidth: true
+        // Material You / end4-pC Category Toolbar
+        Toolbar {
             Layout.alignment: Qt.AlignHCenter
-            spacing: 8
+            enableShadow: false
+            colBackground: ColorUtils.transparentize(Appearance.colors.colSurfaceContainerLow, 0.4)
+            implicitHeight: 46
+            padding: 3
 
-            // Filter Chips Flow/Row
-            Row {
-                spacing: 6
-                Layout.alignment: Qt.AlignVCenter
+            ToolbarTabBar {
+                id: categoryTabBar
+                tabButtonList: root.categoryList
 
-                Repeater {
-                    model: root.categories
-
-                    delegate: RippleButton {
-                        id: chip
-                        required property var modelData
-
-                        readonly property bool isSelected: root.selectedCategory === chip.modelData.id
-                        readonly property bool isDark: Appearance.m3colors.darkmode
-                        readonly property color catColor: chip.modelData.id === 'all'
-                            ? Appearance.m3colors.m3primaryContainer
-                            : PTable.getColor(chip.modelData.id, isDark)
-                        readonly property color catOnColor: chip.modelData.id === 'all'
-                            ? Appearance.m3colors.m3onPrimaryContainer
-                            : PTable.getOnColor(chip.modelData.id, isDark)
-
-                        implicitHeight: 28
-                        implicitWidth: chipRow.implicitWidth + 18
-                        buttonRadius: Appearance.rounding.full
-
-                        colBackground: isSelected
-                            ? catColor
-                            : (hovered ? ColorUtils.transparentize(catColor, 0.7) : ColorUtils.transparentize(Appearance.colors.colLayer2, 0.5))
-
-                        Behavior on colBackground {
-                            ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
-                        }
-
-                        border: true
-                        borderWidth: isSelected ? 1.5 : 1
-                        colBorder: isSelected
-                            ? catOnColor
-                            : (hovered ? catColor : ColorUtils.transparentize(Appearance.colors.colOnLayer1, 0.8))
-
-                        Row {
-                            id: chipRow
-                            anchors.centerIn: parent
-                            spacing: 5
-
-                            Rectangle {
-                                width: 8
-                                height: 8
-                                radius: 4
-                                anchors.verticalCenter: parent.verticalCenter
-                                color: chip.modelData.id === 'all' ? Appearance.m3colors.m3primary : chip.catColor
-                                visible: chip.modelData.id !== 'all'
-                                border.width: 1
-                                border.color: chip.catOnColor
-                            }
-
-                            StyledText {
-                                text: chip.modelData.name
-                                font.pixelSize: Appearance.font.pixelSize.smallest
-                                font.weight: chip.isSelected ? Font.Bold : Font.Normal
-                                color: chip.isSelected ? chip.catOnColor : Appearance.colors.colOnLayer1
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-                        }
-
-                        onClicked: {
-                            if (root.selectedCategory === chip.modelData.id) {
-                                root.selectedCategory = "all";
-                            } else {
-                                root.selectedCategory = chip.modelData.id;
-                            }
-                        }
+                onCurrentIndexChanged: {
+                    if (currentIndex >= 0 && currentIndex < root.categoryList.length) {
+                        root.selectedCategory = root.categoryList[currentIndex].id;
                     }
                 }
-            }
 
-            Item { Layout.fillWidth: true }
+                delegate: RippleButton {
+                    id: tabBtn
+                    required property int index
+                    required property var modelData
+                    readonly property bool current: index === categoryTabBar.currentIndex
+                    readonly property bool isDark: Appearance.m3colors.darkmode
+                    readonly property color catColor: modelData.id === 'all'
+                        ? Appearance.colors.colPrimary
+                        : PTable.getColor(modelData.id, isDark)
 
-            // Active Element Quick Inspector Card
-            Rectangle {
-                Layout.preferredHeight: 32
-                Layout.preferredWidth: 320
-                radius: Appearance.rounding.verysmall
-                color: ColorUtils.transparentize(Appearance.colors.colLayer2, 0.4)
-                border.width: 1
-                border.color: ColorUtils.transparentize(Appearance.colors.colOnLayer1, 0.85)
+                    horizontalPadding: 11
+                    implicitHeight: 38
+                    implicitWidth: implicitContentWidth + horizontalPadding * 2
+                    buttonRadius: height / 2
 
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 10
-                    spacing: 8
+                    colBackground: "transparent"
+                    colBackgroundHover: ColorUtils.transparentize(Appearance.colors.colOnSurface, current ? 1 : 0.95)
+                    colRipple: ColorUtils.transparentize(Appearance.colors.colOnSurface, 0.92)
 
-                    StyledText {
-                        text: root.activeElement ? `${root.activeElement.name} (${root.activeElement.symbol})` : "元素周期表速查"
-                        font.pixelSize: Appearance.font.pixelSize.small
-                        font.weight: Font.Bold
-                        color: Appearance.colors.colPrimary
+                    contentItem: Row {
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Rectangle {
+                            width: 8
+                            height: 8
+                            radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: tabBtn.catColor
+                            visible: tabBtn.modelData.id !== 'all'
+                        }
+
+                        MaterialSymbol {
+                            anchors.verticalCenter: parent.verticalCenter
+                            iconSize: 18
+                            text: tabBtn.modelData.icon ?? "apps"
+                            visible: tabBtn.modelData.id === 'all'
+                            color: tabBtn.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+                        }
+
+                        StyledText {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: tabBtn.modelData.name
+                            font.pixelSize: Appearance.font.pixelSize.smaller
+                            font.weight: tabBtn.current ? Font.DemiBold : Font.Normal
+                            color: tabBtn.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnSurface
+                        }
                     }
 
-                    StyledText {
-                        text: root.activeElement ? `#${root.activeElement.number} • ${root.activeElement.weight} u` : "Material You 质感配色"
-                        font.pixelSize: Appearance.font.pixelSize.smallest
-                        color: Appearance.colors.colOnLayer1
-                        opacity: 0.8
-                    }
-
-                    Item { Layout.fillWidth: true }
-
-                    StyledText {
-                        text: root.activeElement ? (PTable.niceTypes[root.activeElement.type] ?? root.activeElement.type) : "点击元素可复制"
-                        font.pixelSize: Appearance.font.pixelSize.smallest - 1
-                        color: Appearance.colors.colSecondary
-                        elide: Text.ElideRight
-                        Layout.maximumWidth: 120
+                    onClicked: {
+                        categoryTabBar.setCurrentIndex(index);
                     }
                 }
             }
         }
 
-        // Main Table Layout (Periods 1-7)
+        // Periodic Table Grid
         Column {
-            id: tableLayout
+            id: tableGrid
             Layout.alignment: Qt.AlignHCenter
             spacing: root.cellSpacing
 
+            // Main table rows (Periods 1-7)
             Repeater {
                 model: root.elements
 
@@ -168,7 +117,7 @@ Item {
                     spacing: root.columnGap
                     required property var modelData
 
-                    // Left block: Groups 1-3
+                    // Left block: Groups 1-3 (3 columns)
                     Row {
                         spacing: root.cellSpacing
                         Repeater {
@@ -179,12 +128,11 @@ Item {
                                 activeCategory: root.selectedCategory
                                 implicitWidth: root.tileSize
                                 implicitHeight: root.tileSize
-                                onElementSelected: data => root.activeElement = data
                             }
                         }
                     }
 
-                    // Right block: Groups 4-18
+                    // Right block: Groups 4-18 (15 columns)
                     Row {
                         spacing: root.cellSpacing
                         Repeater {
@@ -195,20 +143,19 @@ Item {
                                 activeCategory: root.selectedCategory
                                 implicitWidth: root.tileSize
                                 implicitHeight: root.tileSize
-                                onElementSelected: data => root.activeElement = data
                             }
                         }
                     }
                 }
             }
 
-            // Gap between main table and f-block series
+            // Vertical gap between main table and f-block series
             Item {
                 implicitHeight: root.rowGap - root.cellSpacing
                 implicitWidth: 1
             }
 
-            // Bottom series rows: Lanthanoids & Actinoids
+            // Bottom series rows: Lanthanoids (58-71) & Actinoids (90-103)
             Repeater {
                 model: root.series
 
@@ -217,7 +164,7 @@ Item {
                     spacing: root.columnGap
                     required property var modelData
 
-                    // Left block spacer (3 columns)
+                    // Left block spacer: 3 empty cells
                     Row {
                         spacing: root.cellSpacing
                         Repeater {
@@ -228,12 +175,11 @@ Item {
                                 activeCategory: root.selectedCategory
                                 implicitWidth: root.tileSize
                                 implicitHeight: root.tileSize
-                                onElementSelected: data => root.activeElement = data
                             }
                         }
                     }
 
-                    // Right block: 14 elements + 1 spacer
+                    // Right block: 14 elements (Cols 4-17) + 1 empty spacer (Col 18)
                     Row {
                         spacing: root.cellSpacing
                         Repeater {
@@ -244,7 +190,6 @@ Item {
                                 activeCategory: root.selectedCategory
                                 implicitWidth: root.tileSize
                                 implicitHeight: root.tileSize
-                                onElementSelected: data => root.activeElement = data
                             }
                         }
                     }

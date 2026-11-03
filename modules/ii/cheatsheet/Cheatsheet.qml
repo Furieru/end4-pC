@@ -1,3 +1,4 @@
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -187,15 +188,15 @@ Scope { // Scope
     IpcHandler {
         target: "cheatsheet"
 
-        function toggle(): void {
+        function toggle() {
             cheatsheetLoader.active = !cheatsheetLoader.active;
         }
 
-        function close(): void {
+        function close() {
             cheatsheetLoader.active = false;
         }
 
-        function open(): void {
+        function open() {
             cheatsheetLoader.active = true;
         }
     }
