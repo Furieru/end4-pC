@@ -24,7 +24,8 @@ Singleton {
     }
 
     property string imageSearchEngineBaseUrl: Config.options.search.imageSearch.imageSearchEngineBaseUrl
-    property string fileUploadApiEndpoint: "https://uguu.se/upload"
+    property string fileUploadApiEndpoint: Config.options.search.imageSearch.fileUploadApiEndpoint ?? ""
+    property string fileUploadApiKey: Config.options.search.imageSearch.fileUploadApiKey ?? "poise-varied-arguably-unlovable-pointed-freedom-onboard-crawlers-proxy-sultry-eastbound-keg-pastime-stiffen-emission"
 
     function getCommand(x, y, width, height, screenshotPath, action, saveDir = "", systemAudio = false, microphone = false) {
         // Set command for action
@@ -39,7 +40,7 @@ Singleton {
         const cleanup = `rm '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
         const slurpRegion = `${rx},${ry} ${rw}x${rh}`
         const uploadAndGetUrl = (filePath) => {
-            return `curl -sF files[]=@'${StringUtils.shellSingleQuoteEscape(filePath)}' ${root.fileUploadApiEndpoint} | jq -r '.files[0].url'`
+            return `curl -s -X POST -H 'X-API-Key: ${root.fileUploadApiKey}' -H 'X-Expires-In: 1800' -F "file=@'${StringUtils.shellSingleQuoteEscape(filePath)}';type=image/png" '${root.fileUploadApiEndpoint}' | jq -r '.lensUrl // .files[0].url // empty'`
         }
         const audioFlags = (systemAudio ? " --sound" : "") + (microphone ? " --mic" : "")
         const annotationCommand = `${Config.options.regionSelector.annotation.useSatty ? "satty" : "swappy"} -f -`;
@@ -64,7 +65,7 @@ Singleton {
                 return ["bash", "-c", `${cropToStdout} | ${annotationCommand} && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.Search:
-                return ["bash", "-c", `${cropInPlace} && xdg-open "${root.imageSearchEngineBaseUrl}$(${uploadAndGetUrl(screenshotPath)})" && ${cleanup}`]
+                return ["bash", "-c", `${cropInPlace} && lensTarget="$(${uploadAndGetUrl(screenshotPath)})" && if [[ "$lensTarget" =~ ^https?://lens.google.com ]]; then xdg-open "$lensTarget"; elif [ -n "$lensTarget" ]; then xdg-open "${root.imageSearchEngineBaseUrl}$lensTarget"; fi && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.CharRecognition:
                 return ["bash", "-c", `${cropInPlace} && tesseract '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' stdout -l $(tesseract --list-langs | awk 'NR>1{print $1}' | tr '\\n' '+' | sed 's/\\+$/\\n/') | wl-copy && ${cleanup}`]

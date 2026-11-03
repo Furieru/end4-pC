@@ -44,6 +44,7 @@ Singleton {
     }
     property Item currentPageInstance: null
     property list<real> visualizerPoints: []
+    property bool desktopVisualizerShouldRender: false
     property bool desktopWidgetKeyboardFocus: false
     property bool desktopMenuOpen: false
     property var desktopMenuScreen: null

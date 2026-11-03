@@ -105,6 +105,7 @@ Item {
     Component {
         id: visualizerComp
         VisualizerWidget {
+            screen: root.screen
             showSelectionBorder: false
             screenWidth: root.screen.width
             screenHeight: root.screen.height

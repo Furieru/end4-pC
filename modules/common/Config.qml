@@ -873,6 +873,8 @@ Singleton {
                 }
                 property JsonObject imageSearch: JsonObject {
                     property string imageSearchEngineBaseUrl: "https://lens.google.com/uploadbyurl?url="
+                    property string fileUploadApiEndpoint: ""
+                    property string fileUploadApiKey: "poise-varied-arguably-unlovable-pointed-freedom-onboard-crawlers-proxy-sultry-eastbound-keg-pastime-stiffen-emission"
                     property bool useCircleSelection: false
                 }
             }

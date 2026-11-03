@@ -30,6 +30,15 @@ Item {
     property real bassAverage: 0
     readonly property var peakHold: new Array(maxBands).fill(0)
 
+    onActiveChanged: {
+        if (!root.active) {
+            ticker.running = false;
+            root.fade = 0;
+            root.levels.fill(0);
+            root.peaks.fill(0);
+        }
+    }
+
     onRawChanged: {
         if (!root.active) return;
         if (root.raw.length > 0) root.bandCount = Math.min(root.raw.length, root.maxBands);

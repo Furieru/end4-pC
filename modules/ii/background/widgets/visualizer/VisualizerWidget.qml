@@ -14,6 +14,25 @@ AbstractBackgroundWidget {
 
     configEntryName: "visualizer"
 
+    property var screen: null
+    readonly property var hyprMonitor: (screen && typeof Hyprland !== 'undefined' && Hyprland.monitorFor) ? Hyprland.monitorFor(screen) : (typeof Hyprland !== 'undefined' ? Hyprland.focusedMonitor : null)
+    readonly property int workspaceWindows: hyprMonitor?.activeWorkspace?.windows ?? (typeof Hyprland !== 'undefined' ? (Hyprland.focusedWorkspace?.windows ?? 0) : 0)
+    readonly property bool isCoveredByApps: workspaceWindows > 0 && !GlobalStates.overviewOpen
+    readonly property bool isPlaying: MprisController.activePlayer?.isPlaying ?? false
+    readonly property bool shouldRender: !isCoveredByApps && !GlobalStates.screenLocked && isPlaying
+
+    visible: opacity > 0 && shouldRender
+
+    onShouldRenderChanged: {
+        GlobalStates.desktopVisualizerShouldRender = root.shouldRender;
+    }
+    Component.onCompleted: {
+        GlobalStates.desktopVisualizerShouldRender = root.shouldRender;
+    }
+    Component.onDestruction: {
+        GlobalStates.desktopVisualizerShouldRender = false;
+    }
+
     // "bars" is the original Rectangle visualizer, the others are shaders/<style>.frag.qsb
     readonly property string style: configEntry.style ?? "bars"
     readonly property bool shaderStyle: ["aurora", "ring", "dots", "mirror"].includes(style)
@@ -91,19 +110,19 @@ AbstractBackgroundWidget {
 
     VisualizerEngine {
         id: levelEngine
-        active: root.shaderStyle
+        active: root.shaderStyle && root.shouldRender
         sensitivity: root.configEntry.sensitivity ?? 1
     }
 
     Loader {
         anchors.fill: parent
-        active: root.style === "bars"
+        active: root.style === "bars" && root.shouldRender
         sourceComponent: BarsVisualizer {}
     }
 
     Loader {
         anchors.fill: parent
-        active: root.shaderStyle
+        active: root.shaderStyle && root.shouldRender
         sourceComponent: Item {
             // Ring: the cover is rendered into a texture so the shader gets it already cropped
             Item {
@@ -157,8 +176,9 @@ AbstractBackgroundWidget {
     // Original visualizer: one rounded Rectangle per 12 px of screen width
     component BarsVisualizer: Item {
         id: bars
+        visible: root.shouldRender
 
-        readonly property list<real> points: GlobalStates.visualizerPoints
+        readonly property list<real> points: root.shouldRender ? GlobalStates.visualizerPoints : []
 
         property real barWidth: 4
         property real barSpacing: 8

@@ -27,6 +27,12 @@ Scope { // Scope
     Loader {
         id: cheatsheetLoader
         active: false
+        onActiveChanged: {
+            if (active) {
+                GlobalStates.overviewOpen = false;
+                GlobalStates.superReleaseMightTrigger = false;
+            }
+        }
 
         sourceComponent: PanelWindow { // Window
             id: cheatsheetRoot
@@ -194,25 +200,29 @@ Scope { // Scope
         }
     }
 
-    GlobalShortcut {
+    CompositorGlobalShortcut {
         name: "cheatsheetToggle"
         description: "Toggles cheatsheet on press"
 
         onPressed: {
+            GlobalStates.superReleaseMightTrigger = false;
+            GlobalStates.overviewOpen = false;
             cheatsheetLoader.active = !cheatsheetLoader.active;
         }
     }
 
-    GlobalShortcut {
+    CompositorGlobalShortcut {
         name: "cheatsheetOpen"
         description: "Opens cheatsheet on press"
 
         onPressed: {
+            GlobalStates.superReleaseMightTrigger = false;
+            GlobalStates.overviewOpen = false;
             cheatsheetLoader.active = true;
         }
     }
 
-    GlobalShortcut {
+    CompositorGlobalShortcut {
         name: "cheatsheetClose"
         description: "Closes cheatsheet on press"
 
