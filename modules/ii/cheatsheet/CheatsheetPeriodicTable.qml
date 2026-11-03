@@ -68,8 +68,9 @@ Item {
                             ColorAnimation { duration: 180; easing.type: Easing.OutCubic }
                         }
 
-                        border.width: isSelected ? 1.5 : 1
-                        border.color: isSelected
+                        border: true
+                        borderWidth: isSelected ? 1.5 : 1
+                        colBorder: isSelected
                             ? catOnColor
                             : (hovered ? catColor : ColorUtils.transparentize(Appearance.colors.colOnLayer1, 0.8))
 
