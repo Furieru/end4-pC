@@ -35,6 +35,7 @@ Scope {
 
     function screenshot() {
         GlobalStates.superReleaseMightTrigger = false;
+        if (GlobalStates.regionSelectorOpen) return;
         if (Persistent.states.record.enable) {
             const saveDir = Config.options.screenSnip.savePath !== "" ? Config.options.screenSnip.savePath : "";
             if (saveDir !== "") {
@@ -53,6 +54,7 @@ Scope {
 
     function search() {
         GlobalStates.superReleaseMightTrigger = false;
+        if (GlobalStates.regionSelectorOpen) return;
         root.action = RegionSelection.SnipAction.Search
         if (Config.options.search.imageSearch.useCircleSelection) {
             root.selectionMode = RegionSelection.SelectionMode.Circle
@@ -64,6 +66,7 @@ Scope {
 
     function ocr() {
         GlobalStates.superReleaseMightTrigger = false;
+        if (GlobalStates.regionSelectorOpen) return;
         root.action = RegionSelection.SnipAction.CharRecognition
         root.selectionMode = RegionSelection.SelectionMode.RectCorners
         GlobalStates.regionSelectorOpen = true
@@ -71,6 +74,7 @@ Scope {
 
     function qr() {
         GlobalStates.superReleaseMightTrigger = false;
+        if (GlobalStates.regionSelectorOpen) return;
         root.action = RegionSelection.SnipAction.QrCode
         root.selectionMode = RegionSelection.SelectionMode.RectCorners
         GlobalStates.regionSelectorOpen = true
@@ -78,6 +82,7 @@ Scope {
 
     function record() {
         GlobalStates.superReleaseMightTrigger = false;
+        if (GlobalStates.regionSelectorOpen) return;
         if (Persistent.states.record.enable) {
             Quickshell.execDetached([Directories.recordScriptPath]);
             return;
@@ -89,6 +94,7 @@ Scope {
 
     function recordWithSound() {
         GlobalStates.superReleaseMightTrigger = false;
+        if (GlobalStates.regionSelectorOpen) return;
         if (Persistent.states.record.enable) {
             Quickshell.execDetached([Directories.recordScriptPath]);
             return;

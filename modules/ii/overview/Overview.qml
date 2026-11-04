@@ -244,10 +244,6 @@ Scope {
             GlobalStates.superReleaseMightTrigger = false;
             GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
         }
-        onReleased: {
-            GlobalStates.superReleaseMightTrigger = false;
-            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
-        }
     }
     CompositorGlobalShortcut {
         name: "searchToggleRelease"
@@ -258,6 +254,14 @@ Scope {
         }
 
         onReleased: {
+            if (GlobalStates.regionSelectorOpen) {
+                GlobalStates.superReleaseMightTrigger = false;
+                return;
+            }
+            if (!GlobalStates.superReleaseMightTrigger) {
+                GlobalStates.superReleaseMightTrigger = true;
+                return;
+            }
             GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
         }
     }

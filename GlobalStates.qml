@@ -147,6 +147,18 @@ Singleton {
         onReleased: { root.superDown = false }
     }
 
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (root.superDown) {
+                const name = event.name;
+                if (name !== "activelayout") {
+                    root.superReleaseMightTrigger = false;
+                }
+            }
+        }
+    }
+
     IpcHandler {
         target: "background"
         function toggleCenteredWallpaper(): void {
