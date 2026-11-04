@@ -374,6 +374,7 @@ Scope { // Scope
         description: "Toggles left sidebar on press"
 
         onPressed: {
+            GlobalStates.superReleaseMightTrigger = false;
             GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen;
         }
     }
