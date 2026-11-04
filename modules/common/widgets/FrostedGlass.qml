@@ -41,7 +41,7 @@ Item {
         }
         mipmap: true
         hideSource: false
-        live: true
+        live: root.visible
         visible: false
     }
 

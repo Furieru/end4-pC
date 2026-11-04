@@ -78,7 +78,7 @@ Singleton {
     Timer {
         running: true
         repeat: true
-        interval: 4000
+        interval: root.available ? 4000 : 30000
         onTriggered: pollProc.running = true
     }
 
