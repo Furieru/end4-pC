@@ -40,7 +40,7 @@ Singleton {
         const cleanup = `rm '${StringUtils.shellSingleQuoteEscape(screenshotPath)}'`
         const slurpRegion = `${rx},${ry} ${rw}x${rh}`
         const uploadAndGetUrl = (filePath) => {
-            return `curl -s -X POST -H 'X-API-Key: ${root.fileUploadApiKey}' -H 'X-Expires-In: 1800' -F "file=@'${StringUtils.shellSingleQuoteEscape(filePath)}';type=image/png" '${root.fileUploadApiEndpoint}' | jq -r '.lensUrl // .files[0].url // empty'`
+            return `curl -s -X POST -H 'X-API-Key: ${root.fileUploadApiKey}' -H 'X-Expires-In: 1800' -F "file=@${filePath};type=image/png" '${root.fileUploadApiEndpoint}'`
         }
         const audioFlags = (systemAudio ? " --sound" : "") + (microphone ? " --mic" : "")
         const annotationCommand = `${Config.options.regionSelector.annotation.useSatty ? "satty" : "swappy"} -f -`;
@@ -65,7 +65,7 @@ Singleton {
                 return ["bash", "-c", `${cropToStdout} | ${annotationCommand} && ${cleanup}`]
                 break;
             case ScreenshotAction.Action.Search:
-                return ["bash", "-c", `if [ -z '${root.fileUploadApiKey}' ]; then notify-send -a 'Google Lens' 'API Key not set' 'Please configure your API key in Settings -> Interface -> Google Lens or ~/.config/illogical-impulse/config.json' -u critical && ${cleanup}; else ${cropInPlace} && lensTarget="$(${uploadAndGetUrl(screenshotPath)})" && if [[ "$lensTarget" =~ ^https?://lens.google.com ]]; then xdg-open "$lensTarget"; elif [ -n "$lensTarget" ]; then xdg-open "${root.imageSearchEngineBaseUrl}$lensTarget"; else notify-send -a 'Google Lens' 'Search failed' 'Upload to Worker failed. Check your API key or endpoint.' -u critical; fi && ${cleanup}; fi`]
+                return ["bash", "-c", `if [ -z '${root.fileUploadApiKey}' ]; then notify-send -a 'Google Lens' 'API Key not set' 'Please configure your API key in Settings -> Interface -> Google Lens or ~/.config/illogical-impulse/config.json' -u critical && ${cleanup}; else ${cropInPlace} && uploadResp="$(${uploadAndGetUrl(screenshotPath)})" && lensTarget="$(echo "$uploadResp" | jq -r '.lensUrl // .files[0].url // empty' 2>/dev/null)" && if [[ "$lensTarget" =~ ^https?://lens.google.com ]]; then xdg-open "$lensTarget"; elif [ -n "$lensTarget" ]; then xdg-open "${root.imageSearchEngineBaseUrl}$lensTarget"; else errMsg="$(echo "$uploadResp" | jq -r '.error // empty' 2>/dev/null)"; notify-send -a 'Google Lens' 'Search failed' "\${errMsg:-Upload to Worker failed. Check your API key or endpoint.}" -u critical; fi && ${cleanup}; fi`]
                 break;
             case ScreenshotAction.Action.CharRecognition:
                 return ["bash", "-c", `${cropInPlace} && tesseract '${StringUtils.shellSingleQuoteEscape(screenshotPath)}' stdout -l $(tesseract --list-langs | awk 'NR>1{print $1}' | tr '\\n' '+' | sed 's/\\+$/\\n/') | wl-copy && ${cleanup}`]
