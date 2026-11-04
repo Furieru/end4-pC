@@ -152,7 +152,12 @@ Singleton {
         function onRawEvent(event) {
             if (root.superDown) {
                 const name = event.name;
-                if (name !== "activelayout") {
+                if (name === "openwindow" || name === "closewindow" ||
+                    name === "workspace" || name === "workspacev2" ||
+                    name === "movewindow" || name === "changefloatingmode" ||
+                    name === "fullscreen" || name === "submap") {
+                    root.superReleaseMightTrigger = false;
+                } else if (name === "activewindow" && !root.overviewOpen) {
                     root.superReleaseMightTrigger = false;
                 }
             }

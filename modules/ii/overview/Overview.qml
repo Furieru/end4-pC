@@ -245,6 +245,8 @@ Scope {
             GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
         }
     }
+    property real lastToggleTime: 0
+
     CompositorGlobalShortcut {
         name: "searchToggleRelease"
         description: "Toggles search on release"
@@ -254,14 +256,18 @@ Scope {
         }
 
         onReleased: {
-            if (GlobalStates.regionSelectorOpen) {
+            if (GlobalStates.regionSelectorOpen || !GlobalStates.superReleaseMightTrigger) {
                 GlobalStates.superReleaseMightTrigger = false;
                 return;
             }
-            if (!GlobalStates.superReleaseMightTrigger) {
-                GlobalStates.superReleaseMightTrigger = true;
+            GlobalStates.superReleaseMightTrigger = false;
+
+            const now = Date.now();
+            if (now - lastToggleTime < 250) {
                 return;
             }
+            lastToggleTime = now;
+
             GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
         }
     }
