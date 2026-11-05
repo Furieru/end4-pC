@@ -102,7 +102,7 @@ Scope {
             id: columnLayout
             visible: GlobalStates.overviewOpen
             opacity: GlobalStates.overviewOpen ? 1 : 0
-            scale: GlobalStates.overviewOpen ? 1 : 0.94
+            scale: GlobalStates.overviewOpen ? 1 : 0.85
             transformOrigin: Item.Top
             anchors {
                 horizontalCenter: parent.horizontalCenter
@@ -114,17 +114,10 @@ Scope {
             spacing: -8
 
             Behavior on opacity {
-                NumberAnimation {
-                    duration: GlobalStates.overviewOpen ? 100 : 120
-                    easing.type: Easing.OutCubic
-                }
+                NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
             }
             Behavior on scale {
-                NumberAnimation {
-                    duration: GlobalStates.overviewOpen ? 120 : 150
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Appearance.animationCurves.expressiveDefaultSpatial
-                }
+                NumberAnimation { duration: 400; easing.type: Easing.BezierSpline; easing.bezierCurve: Appearance.animationCurves.expressiveDefaultSpatial }
             }
 
             Keys.onPressed: event => {
