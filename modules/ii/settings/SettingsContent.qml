@@ -60,13 +60,10 @@ Item {
 
     Component.onCompleted: {
         Config.readWriteDelay = 0
-        Qt.callLater(() => {
-            for (let i = 0; i < root.pages.length; i++) {
-                let loader = pagesRepeater.itemAt(i)
-                if (loader) loader.active = true
-            }
-            if (profileLoader) profileLoader.active = true
-        })
+        if (GlobalStates.settingsTarget) {
+            root.goToTarget(GlobalStates.settingsTarget);
+            GlobalStates.settingsTarget = null;
+        }
     }
 
     ColumnLayout {
@@ -274,7 +271,7 @@ Item {
 
                     Loader {
                         id: profileLoader
-                        active: false
+                        active: Config.ready && (root.showingProfile || item !== null)
                         anchors.fill: parent
                         source: Qt.resolvedUrl("pages/Profile.qml")
 
