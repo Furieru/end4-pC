@@ -26,7 +26,19 @@ Scope {
 
     Dashboard {}
 
-    PanelWindow {
+    property bool everOpened: false
+    Connections {
+        target: GlobalStates
+        function onSettingsOpenChanged() {
+            if (GlobalStates.settingsOpen)
+                root.everOpened = true;
+        }
+    }
+
+    Loader {
+        id: panelWindowLoader
+        active: GlobalStates.settingsOpen || root.everOpened
+        sourceComponent: PanelWindow {
         id: panelWindow
         visible: GlobalStates.settingsOpen && Config.options.settings.style !== "dashboard"
 
@@ -166,6 +178,7 @@ Scope {
             }
         }
     }
+}
 
     IpcHandler {
         target: "settings"

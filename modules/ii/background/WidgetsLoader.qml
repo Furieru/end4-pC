@@ -27,6 +27,7 @@ Item {
     required property var screen
     required property var wallpaperItem
     required property bool wallpaperSafetyTriggered
+    property bool hasWindows: false
 
     readonly property bool onThisScreen: Config.options.background.screenList.length === 0
         || Config.options.background.screenList.includes(root.screen.name)
@@ -57,7 +58,8 @@ Item {
 
             property bool enableLoading: true
 
-            shown: Config.options.background.widgets[loaderDelegate.modelData.key].enable
+            shown: (!root.hasWindows || (GlobalStates.screenLocked && loaderDelegate.modelData.alwaysOnLock))
+                && Config.options.background.widgets[loaderDelegate.modelData.key].enable
                 && loaderDelegate.enableLoading
                 && (loaderDelegate.modelData.alwaysOnLock
                     ? (GlobalStates.screenLocked || root.onThisScreen)

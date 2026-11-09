@@ -69,7 +69,7 @@ Scope {
     }
 
     function tryFingerUnlock() {
-        if (root.fingerprintsConfigured) {
+        if (root.fingerprintsConfigured && GlobalStates.screenLocked) {
             fingerPam.start();
         }
     }
@@ -88,7 +88,9 @@ Scope {
             id: fingerprintOutputCollector
             onStreamFinished: {
                 root.fingerprintsConfigured = fingerprintOutputCollector.text.includes("Fingerprints for user");
-                root.tryFingerUnlock();
+                if (GlobalStates.screenLocked) {
+                    root.tryFingerUnlock();
+                }
             }
         }
         onExited: (exitCode, exitStatus) => {
@@ -135,7 +137,9 @@ Scope {
                 root.unlocked(root.targetAction);
                 stopFingerPam();
             } else if (result == PamResult.Error) { // if timeout or etc..
-                tryFingerUnlock()
+                if (GlobalStates.screenLocked) {
+                    tryFingerUnlock();
+                }
             }
         }
     }

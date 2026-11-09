@@ -13,8 +13,8 @@ Singleton {
     property var clock: SystemClock {
         id: clock
         precision: {
-            if (Config.options.time.secondPrecision || GlobalStates.screenLocked)
-            return SystemClock.Seconds;
+            if ((Config.options.time.secondPrecision && !GlobalStates.desktopWidgetsHidden) || GlobalStates.screenLocked)
+                return SystemClock.Seconds;
             return SystemClock.Minutes;
         }
     }

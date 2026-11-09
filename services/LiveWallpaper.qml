@@ -27,6 +27,21 @@ Singleton {
     // What we last asked for
     property bool paused: false
 
+    readonly property string currentWallpaper: Config.options?.background?.wallpaperPath ?? ""
+    readonly property bool isVideoWallpaper: currentWallpaper.endsWith(".mp4")
+        || currentWallpaper.endsWith(".webm")
+        || currentWallpaper.endsWith(".mkv")
+        || currentWallpaper.endsWith(".avi")
+        || currentWallpaper.endsWith(".mov")
+
+    onIsVideoWallpaperChanged: {
+        if (!isVideoWallpaper) {
+            root.available = false;
+        } else {
+            pollProc.running = true;
+        }
+    }
+
     readonly property bool pauseOnBattery: Config.options?.background.liveWallpaper.pauseOnBattery ?? false
     readonly property real pauseBelowPercent: Config.options?.background.liveWallpaper.pauseBelowPercent ?? 0
 
@@ -53,7 +68,7 @@ Singleton {
     // leave the button lying about what is playing.
     Process {
         id: pollProc
-        running: true
+        running: root.isVideoWallpaper
         command: ["bash", "-c",
             `for s in ${root.socketPrefix}*.sock; do [ -S "$s" ] || continue; `
             + `printf '%s\\n' '{"command":["get_property","pause"]}' | socat -T1 - UNIX-CONNECT:"$s" 2>/dev/null | head -1; exit 0; done`]
@@ -76,7 +91,7 @@ Singleton {
     }
 
     Timer {
-        running: true
+        running: root.isVideoWallpaper
         repeat: true
         interval: root.available ? 4000 : 30000
         onTriggered: pollProc.running = true

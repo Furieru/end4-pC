@@ -43,6 +43,16 @@ Variants {
 
         property list<HyprlandWorkspace> workspacesForMonitor: Hyprland.workspaces.values.filter(workspace => workspace.monitor && workspace.monitor.name == monitor.name)
         property var activeWorkspaceWithFullscreen: workspacesForMonitor.filter(workspace => ((workspace.toplevels.values.filter(window => window.wayland?.fullscreen)[0] != undefined) && workspace.active))[0]
+        property var activeWorkspace: workspacesForMonitor.find(workspace => workspace.active)
+        readonly property bool hasWindowsOnWorkspace: !GlobalStates.screenLocked && (
+            (activeWorkspace != undefined && activeWorkspace.toplevels.values.length > 0) ||
+            (monitor?.activeWorkspace?.windows ?? 0) > 0
+        )
+        onHasWindowsOnWorkspaceChanged: {
+            if (modelData.name === Hyprland.focusedMonitor?.name) {
+                GlobalStates.desktopWidgetsHidden = hasWindowsOnWorkspace;
+            }
+        }
         visible: true
 
         readonly property bool hiddenForFullscreen: !GlobalStates.screenLocked
@@ -419,6 +429,7 @@ Variants {
                     screen: bgRoot.screen
                     wallpaperItem: Collage.enabled && collageLoader.item ? collageLoader.item : wallpaper
                     wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered
+                    hasWindows: bgRoot.hasWindowsOnWorkspace
                 }
             }
 
