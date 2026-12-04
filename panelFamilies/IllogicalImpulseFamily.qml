@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 
 import qs
+import qs.services
 import qs.modules.common
 import qs.modules.ii.background
 import qs.modules.ii.bar
@@ -54,6 +55,6 @@ Scope {
     PanelLoader { component: Settings {} }
     PanelLoader { component: DesktopMenu {} }
     PanelLoader { extraCondition: GlobalStates.dropShelfOpen; component: DropShelfPanel {} }
-    PanelLoader { component: NiriBackdrop {} }
+    PanelLoader { extraCondition: WM.compositor === "niri"; component: NiriBackdrop {} }
     PanelLoader { component: ScreenFrame {} }
 }

@@ -117,7 +117,7 @@ AbstractBackgroundWidget {
 
     Timer {
         interval: 60000
-        running: true
+        running: root.visible
         repeat: true
         triggeredOnStart: true
         onTriggered: uptimeProc.running = true

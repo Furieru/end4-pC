@@ -66,7 +66,13 @@ Toolbar {
     ToolbarTabBar {
         id: targetTabs
         tabButtonList: root.targetModes
-        currentIndex: root.targetIndex()
+        Component.onCompleted: setCurrentIndex(root.targetIndex())
+        Connections {
+            target: root
+            function onSelectionModeChanged() {
+                targetTabs.setCurrentIndex(root.targetIndex())
+            }
+        }
         onCurrentIndexChanged: {
             const entry = root.targetModes[currentIndex]
             if (entry && root.selectionMode !== entry.mode)

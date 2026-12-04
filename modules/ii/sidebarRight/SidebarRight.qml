@@ -14,8 +14,20 @@ Scope {
     readonly property real barCenterOnlyOffset: (Config.options.bar.centerOnlyReserveFrame && root.centerOnly)
         ? Config.options.bar.frameThickness
         : Appearance.sizes.barHeight
+    property bool everOpened: false
 
-    PanelWindow {
+    Connections {
+        target: GlobalStates
+        function onSidebarRightOpenChanged() {
+            if (GlobalStates.sidebarRightOpen)
+                root.everOpened = true;
+        }
+    }
+
+    Loader {
+        id: panelWindowLoader
+        active: GlobalStates.sidebarRightOpen || root.everOpened || (Config?.options?.sidebar?.keepRightSidebarLoaded ?? false)
+        sourceComponent: PanelWindow {
         id: panelWindow
 
         readonly property bool animatedEntrance: WM.compositor !== "hyprland"
@@ -181,47 +193,48 @@ Scope {
                 }
             }
         }
+        }
+    }
 
-        IpcHandler {
-            target: "sidebarRight"
+    IpcHandler {
+        target: "sidebarRight"
 
-            function toggle(): void {
-                GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
-            }
-
-            function close(): void {
-                GlobalStates.sidebarRightOpen = false;
-            }
-
-            function open(): void {
-                GlobalStates.sidebarRightOpen = true;
-            }
+        function toggle(): void {
+            GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
         }
 
-        CompositorGlobalShortcut {
-            name: "sidebarRightToggle"
-            description: "Toggles right sidebar on press"
-
-            onPressed: {
-                GlobalStates.superReleaseMightTrigger = false;
-                GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
-            }
+        function close(): void {
+            GlobalStates.sidebarRightOpen = false;
         }
-        CompositorGlobalShortcut {
-            name: "sidebarRightOpen"
-            description: "Opens right sidebar on press"
 
-            onPressed: {
-                GlobalStates.sidebarRightOpen = true;
-            }
+        function open(): void {
+            GlobalStates.sidebarRightOpen = true;
         }
-        CompositorGlobalShortcut {
-            name: "sidebarRightClose"
-            description: "Closes right sidebar on press"
+    }
 
-            onPressed: {
-                GlobalStates.sidebarRightOpen = false;
-            }
+    CompositorGlobalShortcut {
+        name: "sidebarRightToggle"
+        description: "Toggles right sidebar on press"
+
+        onPressed: {
+            GlobalStates.superReleaseMightTrigger = false;
+            GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
+        }
+    }
+    CompositorGlobalShortcut {
+        name: "sidebarRightOpen"
+        description: "Opens right sidebar on press"
+
+        onPressed: {
+            GlobalStates.sidebarRightOpen = true;
+        }
+    }
+    CompositorGlobalShortcut {
+        name: "sidebarRightClose"
+        description: "Closes right sidebar on press"
+
+        onPressed: {
+            GlobalStates.sidebarRightOpen = false;
         }
     }
 }

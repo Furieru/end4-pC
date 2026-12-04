@@ -26,9 +26,8 @@ Rectangle {
         sourceSize.width: width * 2
         sourceSize.height: height * 2
         fillMode: Image.PreserveAspectCrop
-        cache: false
         visible: status === Image.Ready
-        layer.enabled: true
+        layer.enabled: avatarImage.status === Image.Ready
         layer.effect: OpacityMask {
             maskSource: Rectangle {
                 width: avatarImage.width

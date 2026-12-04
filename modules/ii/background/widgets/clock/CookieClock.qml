@@ -74,6 +74,7 @@ Item {
     FileView {
         id: categoryFileView
         path: Config.ready ? Directories.generatedWallpaperCategoryPath : ""
+        printErrors: false
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
